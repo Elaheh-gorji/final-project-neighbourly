@@ -5,6 +5,7 @@
 Lighthouse was run in Chrome DevTools using the Mobile configuration.
 
 | Category | Score |
+|---|---|
 | Performance | 86 |
 | Accessibility | 56 |
 | Best Practices | 77 |
@@ -13,6 +14,7 @@ Lighthouse was run in Chrome DevTools using the Mobile configuration.
 Additional Performance Metrics:
 
 | Metric | Result |
+|---|---|
 | First Contentful Paint (FCP) | 1.1 s |
 | Largest Contentful Paint (LCP) | 1.1 s |
 | Total Blocking Time (TBT) | 900 ms |
@@ -290,24 +292,3 @@ Additional Performance Metrics:
 
 - **Severity:** High (the invalid stored data prevents the recent RSVP feature from working correctly).
 
-## 3. Notes on Performance and Security
-
-- Lighthouse reported a Total Blocking Time of 900 ms.
-- The long-task report attributed 871 ms to first-party resources, including `index.html` and `js/app.js`. Browser extensions also appeared in the original trace.
-- The project JavaScript file was approximately 3.9 KiB in the Treemap.
-- Lighthouse also reported recommendations related to CSP, HSTS, COOP, clickjacking protection, and Trusted Types. These require further review of the production hosting configuration before treating them as confirmed application vulnerabilities.
-- A demo newsletter key is hard-coded and logged in the JavaScript file. The value is explicitly marked as a demo key, so no real credential exposure has been established.
-
-## 4. Audit Summary
-
-The audit identified issues across these areas:
-
-- Structure and Accessibility
-- Layout and Responsive Design
-- JavaScript Logic
-- DOM and Interaction
-- Data and Async
-- Security
-- Performance
-
-The findings will be addressed in priority order. All high-severity findings must be fixed before release. Medium- and low-severity findings will be fixed or documented with a reason.

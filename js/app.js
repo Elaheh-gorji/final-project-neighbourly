@@ -133,7 +133,9 @@ document.getElementById('rsvp-form').addEventListener('submit', function (e) {
   }
 
   rsvps.push({ name: name, email: email, event: ev.title });
-  localStorage.setItem('rsvps', rsvps);
+  // Fixing issue #20. changed rsvps to JSON.stringify(rsvps)
+  // localStorage.setItem('rsvps', rsvps);
+  localStorage.setItem('rsvps', JSON.stringify(rsvps));
 
   document.getElementById('success').innerHTML = 'Thanks ' + name + ', see you there!';
   renderRecent();

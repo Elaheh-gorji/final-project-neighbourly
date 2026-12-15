@@ -45,7 +45,9 @@ function renderEvents(list) {
   for (var i = 0; i < list.length; i++) {
     var ev = list[i];
     var status;
-    if (ev.spotsLeft = 0) {
+    // Fixing issue #13. changed = to ===
+    // if (ev.spotsLeft = 0) {
+    if (ev.spotsLeft === 0) {
       status = 'Full';
     } else {
       status = ev.spotsLeft + ' spots left';

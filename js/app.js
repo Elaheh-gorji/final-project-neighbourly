@@ -11,6 +11,10 @@ var rsvps = [];
 function loadEvents() {
   fetch('data/events.json')
     .then(function (response) {
+      // Fixing issue #11. added if()
+      if (!response.ok) {
+        throw new Error('Failed to load events');
+      }
       return response.json();
     })
     .then(function (data) {
@@ -19,6 +23,12 @@ function loadEvents() {
       renderEvents(events);
       fillEventSelect();
       console.log('events', events);
+    })
+    // Fixing issue #11. added catch()
+    .catch(function (error) {
+      console.error("Error loading events:", error);
+      document.getElementById('events').textContent =
+        'Sorry, events could not be loaded. Please try again later.';
     });
 }
 

@@ -145,6 +145,9 @@ body {
   padding: 8px 14px;
   margin-top: 10px;
   cursor: pointer;
+  /* Fixing issue #14 */
+  border: none;
+  font: inherit;
 }
 /* Fixing issue #10 */
 #rsvp-form input,

@@ -86,23 +86,81 @@ The results show improvements in Performance, Accessibility, and Best Practices.
 
 - **Challenge:** Event cards did not adapt properly to different screen sizes.
 - **Solution:** I used CSS Grid to display two columns on larger screens and one column on smaller screens.
+
+
 ## Custom Feature: Save Events
 
 ### Purpose
 
 The Save Events feature allows visitors to save events they are interested in and view them later in a separate section called "My Saved Events".
 
+Sometimes, visitors find an interesting event but are not ready to register for it immediately. This feature gives them the option to save the event and return to it later without searching for it again.
+
+I used JavaScript and the browser's `localStorage` to implement this feature. Saved events remain available even after the page is refreshed or the browser is closed.
+
 ### How It Works
 
-1. **Loading Events:** The website loads event information from the `events.json` file using the `fetch()` method. Each event has a unique ID that is used to identify it.
+#### Step 1: Loading Event Data
 
-2. **Displaying Events:** The `renderEvents(list)` function displays event cards on the page. Each card includes a Save Event button, allowing users to save events they are interested in.
+First, the website loads event information from the `events.json` file using the JavaScript `fetch()` method.
 
-3. **Creating a Variable for Saved Events:**
+```javascript
+function loadEvents() {
+  fetch('data/events.json')
+    .then(function (response) {
+      if (!response.ok) {
+        throw new Error('Failed to load events');
+      }
+      return response.json();
+    })
+    .then(function (data) {
+      events = data;
+      sortEvents();
+
+      loadSavedEvents();
+
+      renderEvents(events);
+      renderSavedEvents();
+      fillEventSelect();
+    })
+    .catch(function (error) {
+      console.error("Error loading events:", error);
+      document.getElementById('events').textContent =
+        'Sorry, events could not be loaded. Please try again later.';
+    });
+}
+```
+
+**How this code works:**
+
+- `fetch('data/events.json')` requests the event data from the JSON file.
+- `response.ok` checks whether the request was successful.
+- If the request fails, `throw new Error()` creates an error.
+- `response.json()` converts the response into JavaScript data.
+- `events = data` stores the event information in the `events` array.
+- `sortEvents()` sorts the events by date.
+- `loadSavedEvents()` loads the previously saved event IDs from `localStorage`.
+- `renderEvents(events)` displays all event cards.
+- `renderSavedEvents()` displays the saved events.
+- `fillEventSelect()` adds the available events to the RSVP form.
+- `.catch()` handles errors and displays an error message if the event data cannot be loaded.
+
+**Why I used this approach:**
+
+The saved event IDs must be compared with the actual event data. Therefore, I first load the events from the JSON file and then load the saved IDs. This allows the application to find the complete information for each saved event.
+
+#### Step 2: Creating a Variable for Saved Events
 
 First, I created a new array called `savedEvents` in my JavaScript file.
 
+```javascript
+var events = [];
+var rsvps = [];
+var savedEvents = [];
+```
+
 I already had two arrays:
+
 - `events` stores all event information.
 - `rsvps` stores registration information.
 
@@ -116,28 +174,258 @@ For example, if a user saves events with IDs 1, 3, and 7, the array will look li
 savedEvents = [1, 3, 7];
 ```
 
-I chose this approach because the full event information is already available in the `events` array. I can use the saved IDs to find the complete information whenever I need it.
+**Why I used an array of IDs:**
 
-This also helps avoid storing duplicate event information.
+The full event information is already available in the `events` array. I can use each saved ID to find the corresponding event whenever I need its title, date, location, category, or description.
 
-4. **Saving Events:** When a user saves an event, its unique ID is stored in the browser's `localStorage`. This allows the website to remember saved events between visits.
+This approach avoids storing duplicate event information and keeps the saved data simple.
+
+#### Step 3: Loading Previously Saved Events
+
+I created a function called `loadSavedEvents()` to retrieve saved event IDs from `localStorage`.
+
+```javascript
+function loadSavedEvents() {
+  try {
+    var storedEvents = JSON.parse(localStorage.getItem('savedEvents')) || [];
+
+    if (!Array.isArray(storedEvents)) {
+      throw new Error('Invalid saved events data');
+    }
+
+    savedEvents = [];
+
+    for (var i = 0; i < storedEvents.length; i++) {
+      for (var j = 0; j < events.length; j++) {
+        if (storedEvents[i] === events[j].id) {
+          savedEvents.push(storedEvents[i]);
+          break;
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Error loading saved events:', error);
+    savedEvents = [];
+  }
+}
+```
+
+**How this code works:**
+
+1. `localStorage.getItem('savedEvents')` retrieves the saved data from the browser.
+2. `JSON.parse()` converts the stored JSON string back into a JavaScript value.
+3. `|| []` provides an empty array if there is no saved data.
+4. `Array.isArray(storedEvents)` checks whether the retrieved data is actually an array.
+5. `savedEvents = []` resets the current array before loading the saved IDs.
+6. The outer `for` loop goes through the IDs retrieved from `localStorage`.
+7. The inner `for` loop checks each ID against the IDs in the `events` array.
+8. `===` compares the two IDs using strict equality.
+9. If an ID matches an existing event, `push()` adds it to the `savedEvents` array.
+10. `break` stops the inner loop once the matching event is found.
+
+**Why I used this approach:**
+
+The website should only display saved events that still exist in the event data. Checking the IDs against the `events` array helps prevent references to non-existing events from appearing in the saved list.
+
+I also used `try...catch` to handle invalid or corrupted data. For example, if the stored information is not valid JSON, `JSON.parse()` can throw an error. The `catch` block handles that error and resets `savedEvents` to an empty array instead of allowing the application to stop working.
+
+#### Step 4: Saving an Event
+
+I added a Save Event button to each event card inside the `renderEvents(list)` function.
+
+```javascript
+<button class="save-btn" onclick="saveEvent(${ev.id})">
+  Save Event
+</button>
+```
+
+Each button calls the `saveEvent()` function and passes the unique ID of its event.
+
+I created the following function:
+
+```javascript
+function saveEvent(id) {
+  if (savedEvents.includes(id)) {
+    alert('This event is already saved.');
+    return;
+  }
+
+  savedEvents.push(id);
+  localStorage.setItem('savedEvents', JSON.stringify(savedEvents));
+  renderSavedEvents();
+  alert('Event saved successfully!');
+}
+```
+
+**How this code works:**
+
+1. The function receives the event ID through the `id` parameter.
+2. `savedEvents.includes(id)` checks whether the event is already in the saved array.
+3. If the event is already saved, an alert message is displayed and `return` stops the function.
+4. If the event is not already saved, `push(id)` adds its ID to the array.
+5. `JSON.stringify(savedEvents)` converts the array into a JSON string.
+6. `localStorage.setItem()` stores the updated information in the browser.
+7. `renderSavedEvents()` refreshes the saved events section immediately.
+8. An alert confirms that the event was saved successfully.
+
+**Why I used this approach:**
+
+I used `includes()` to prevent the same event from being saved more than once.
+
+I used `JSON.stringify()` because `localStorage` stores information as strings, not JavaScript arrays. Converting the array into a JSON string allows me to retrieve it later using `JSON.parse()`.
+
+I also called `renderSavedEvents()` after saving so users can immediately see the event in their saved list without refreshing the page.
+
+#### Step 5: Displaying Saved Events
+
+I created a separate function called `renderSavedEvents()` to display saved events in the "My Saved Events" section.
+
+```javascript
+function renderSavedEvents() {
+  var container = document.getElementById('saved-events');
+  container.innerHTML = '';
+
+  if (savedEvents.length === 0) {
+    container.innerHTML = "<p>You haven't saved any events yet.</p>";
+    return;
+  }
+
+  for (var i = 0; i < savedEvents.length; i++) {
+    for (var j = 0; j < events.length; j++) {
+      if (savedEvents[i] === events[j].id) {
+        var ev = events[j];
+
+        container.innerHTML += `
+          <div class="card">
+            <h3>${ev.title}</h3>
+            <div class="event-meta">${ev.date} &middot; ${ev.location} &middot; ${ev.category}</div>
+            <p class="event-desc">${ev.description}</p>
+            <button class="remove-btn" onclick="removeSavedEvent(${ev.id})">Remove</button>
+          </div>
+        `;
+      }
+    }
+  }
+}
+```
+
+**How this code works:**
+
+- `getElementById('saved-events')` selects the HTML container for saved events.
+- `innerHTML = ''` clears the previous content before displaying the updated list.
+- `savedEvents.length === 0` checks whether the user has saved any events.
+- If the array is empty, the application displays a helpful message.
+- The outer `for` loop goes through the saved event IDs.
+- The inner `for` loop searches for each matching event in the main `events` array.
+- When a match is found, `var ev = events[j]` stores the complete event object in a variable.
+- Template literals display the event title, date, location, category, and description.
+- Each saved event also has a Remove button.
+
+**Why I used this approach:**
+
+I created a separate function for displaying saved events so I can refresh this section whenever a user saves or removes an event.
+
+I also reused the existing event information instead of storing the full event details a second time.
+
+#### Step 6: Removing a Saved Event
+
+I added a Remove button to each saved event card. When a user clicks this button, it calls `removeSavedEvent()` and passes the event ID.
+
+```javascript
+<button class="remove-btn" onclick="removeSavedEvent(${ev.id})">
+  Remove
+</button>
+```
+
+I created the following function:
+
+```javascript
+function removeSavedEvent(id) {
+  savedEvents = savedEvents.filter(function (eventId) {
+    return eventId !== id;
+  });
+
+  localStorage.setItem('savedEvents', JSON.stringify(savedEvents));
+  renderSavedEvents();
+}
+```
+
+**How this code works:**
+
+1. The function receives the ID of the event that the user wants to remove.
+2. `filter()` checks every ID in the `savedEvents` array.
+3. `eventId !== id` keeps the IDs that are different from the selected event ID.
+4. The selected event ID is removed from the new array.
+5. The updated array is assigned back to `savedEvents`.
+6. `localStorage.setItem()` saves the updated array in the browser.
+7. `renderSavedEvents()` refreshes the saved events section.
+
+**Why I used this approach:**
+
+I used `filter()` because it creates a new array containing only the items that meet a condition.
+
+This makes it easy to remove one event without changing the original array manually.
+
+I also update `localStorage` after removing an event. This is important because otherwise, the removed event could appear again after the page is refreshed.
 
 ### Who It Helps and Why
 
-This feature helps community centre members and visitors who find interesting events but are not ready to register immediately. Instead of searching for the same event again, they can save it and easily find it later.
+This feature helps community centre members and visitors who find interesting events but are not ready to register immediately.
+
+Instead of searching for the same event again, they can save it and easily find it later.
+
+It also makes the website more convenient because visitors can manage their own list of interesting events without registering for them.
 
 ### User Actions
 
 - Visitors can save events from their event cards.
 - Saved events appear in the "My Saved Events" section.
 - Visitors can remove events from their saved list.
-- Saved events remain available between visits, even after the browser is closed or the page is refreshed.
+- The saved list updates immediately after saving or removing an event.
+- Visitors can refresh the page or close the browser and return later without losing their saved events.
+- The application prevents visitors from saving the same event more than once.
 
-### Edge Cases
+### Edge Cases and Error Handling
 
-- **Loading:** Show a loading message while saved events are being prepared.
-- **Empty:** Show a helpful message when no events have been saved.
-- **Error:** Handle invalid or corrupted saved data.
-- **Invalid input:** Prevent invalid or non-existing event IDs from being saved.
+**1. Empty Saved List**
+
+When a visitor has not saved any events, the application displays:
+
+```javascript
+if (savedEvents.length === 0) {
+  container.innerHTML = "<p>You haven't saved any events yet.</p>";
+  return;
+}
+```
+
+This prevents the saved events section from appearing empty without an explanation.
+
+**2. Invalid or Corrupted Saved Data**
+
+The `try...catch` statement in `loadSavedEvents()` handles errors when reading saved data.
+
+For example, if the stored information is not valid JSON, `JSON.parse()` may fail. The application catches the error and resets the saved events array.
+
+**3. Non-Existing Event IDs**
+
+During `loadSavedEvents()`, each stored ID is compared with the IDs in the current `events` array.
+
+If an ID does not match an existing event, it is not added to `savedEvents`. This prevents non-existing events from being displayed.
+
+**4. Duplicate Saved Events**
+
+The `includes()` method checks whether an event has already been saved.
+
+If the same event is saved again, the application displays a message and does not add another copy.
+
+**5. Event Data Loading Failure**
+
+The `loadEvents()` function checks the response from the JSON request and uses `.catch()` to handle failed requests.
+
+If event data cannot be loaded, the application displays an error message instead of silently failing.
+
+**6. Loading State**
+
+The saved events are loaded after the main event data has been received. The current implementation does not display a separate loading message for the saved events section. This keeps the feature simple because the saved IDs are retrieved synchronously from `localStorage`.
 
 

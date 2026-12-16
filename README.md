@@ -98,9 +98,29 @@ The Save Events feature allows visitors to save events they are interested in an
 
 2. **Displaying Events:** The `renderEvents(list)` function displays event cards on the page. Each card includes a Save Event button, allowing users to save events they are interested in.
 
-3. **Saving Events:** When a user saves an event, its unique ID is stored in the browser's `localStorage`. This allows the website to remember saved events between visits.
+3. **Creating a Variable for Saved Events:**
 
-The website uses the saved event IDs to find and display the complete event information from the original events array.
+First, I created a new array called `savedEvents` in my JavaScript file.
+
+I already had two arrays:
+- `events` stores all event information.
+- `rsvps` stores registration information.
+
+I added `savedEvents` to keep track of the events that users want to save.
+
+Instead of storing all the event information again, I only store the unique IDs of saved events.
+
+For example, if a user saves events with IDs 1, 3, and 7, the array will look like this:
+
+```javascript
+savedEvents = [1, 3, 7];
+```
+
+I chose this approach because the full event information is already available in the `events` array. I can use the saved IDs to find the complete information whenever I need it.
+
+This also helps avoid storing duplicate event information.
+
+4. **Saving Events:** When a user saves an event, its unique ID is stored in the browser's `localStorage`. This allows the website to remember saved events between visits.
 
 ### Who It Helps and Why
 

@@ -21,20 +21,22 @@ function loadEvents() {
     .then(function (data) {
       events = data;
       sortEvents();
+      // Add new feature
+      loadSavedEvents();
       renderEvents(events);
+      renderSavedEvents();
       fillEventSelect();
-      console.log('events', events);
+        console.log('events', events);
     })
-    // Fixing issue #11. added catch()
+      // Fixing issue #11. added catch()
     .catch(function (error) {
       console.error("Error loading events:", error);
       document.getElementById('events').textContent =
         'Sorry, events could not be loaded. Please try again later.';
     });
-}
-// Fixing issue #12
-
-function sortEvents() {
+  }
+  // Fixing issue #12
+  function sortEvents() {
   events.sort(function (a, b) {
     // if (a.date > b.date) return 1;
     // return -1;
@@ -42,6 +44,82 @@ function sortEvents() {
   });
 }
 
+
+// Add new feature
+// Load saved event IDs from localStorage
+function loadSavedEvents() {
+  try {
+    var storedEvents = JSON.parse(localStorage.getItem('savedEvents')) || [];
+
+    if (!Array.isArray(storedEvents)) {
+      throw new Error('Invalid saved events data');
+    }
+
+    savedEvents = [];
+
+    for (var i = 0; i < storedEvents.length; i++) {
+      for (var j = 0; j < events.length; j++) {
+        if (storedEvents[i] === events[j].id) {
+          savedEvents.push(storedEvents[i]);
+          break;
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Error loading saved events:', error);
+    savedEvents = [];
+  }
+}
+// Save an event
+function saveEvent(id) {
+  if (savedEvents.includes(id)) {
+    alert('This event is already saved.');
+    return;
+  }
+
+  savedEvents.push(id);
+  localStorage.setItem('savedEvents', JSON.stringify(savedEvents));
+  renderSavedEvents();
+  alert('Event saved successfully!');
+}
+// Remove a saved event
+function removeSavedEvent(id) {
+  savedEvents = savedEvents.filter(function (eventId) {
+    return eventId !== id;
+  });
+
+  localStorage.setItem('savedEvents', JSON.stringify(savedEvents));
+  renderSavedEvents();
+}
+// Display saved events
+function renderSavedEvents() {
+  var container = document.getElementById('saved-events');
+  container.innerHTML = '';
+
+  if (savedEvents.length === 0) {
+    container.innerHTML = "<p>You haven't saved any events yet.</p>";
+    return;
+  }
+
+  for (var i = 0; i < savedEvents.length; i++) {
+    for (var j = 0; j < events.length; j++) {
+      if (savedEvents[i] === events[j].id) {
+        var ev = events[j];
+
+        container.innerHTML += `
+          <div class="card">
+            <h3>${ev.title}</h3>
+            <div class="event-meta">${ev.date} &middot; ${ev.location} &middot; ${ev.category}</div>
+            <p class="event-desc">${ev.description}</p>
+            <button class="remove-btn" onclick="removeSavedEvent(${ev.id})">Remove</button>
+          </div>
+        `;
+      }
+    }
+  }
+}
+
+// Display all events
 function renderEvents(list) {
   var container = document.getElementById('events');
   container.innerHTML = '';
@@ -62,6 +140,7 @@ function renderEvents(list) {
         <p class="event-desc">${ev.description}</p>
         <div class="spots">${status}</div>
         <button class="rsvp-btn" onclick="goToRsvp(${ev.id})">RSVP</button>
+        <button class="save-btn" onclick="saveEvent(${ev.id})">Save Event</button>
       </div>
     `;
   }

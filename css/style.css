@@ -156,6 +156,33 @@ body {
   border: none;
   font: inherit;
 }
+/* Save and Remove buttons */
+.save-btn,
+.remove-btn {
+  display: inline-block;
+  padding: 8px 14px;
+  margin-top: 10px;
+  border: none;
+  font: inherit;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.save-btn {
+  background: #2e7d6b;
+}
+
+.remove-btn {
+  background: #d9534f;
+}
+
+.save-btn:hover {
+  background: #256658;
+}
+
+.remove-btn:hover {
+  background: #c9302c;
+}
 /* Fixing issue #10 */
 #rsvp-form input,
 #rsvp-form select,

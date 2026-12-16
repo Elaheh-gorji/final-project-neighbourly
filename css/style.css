@@ -122,6 +122,10 @@ body {
   background: #fafafa;
 }
 
+.card button {
+  margin-right: 8px;
+}
+
 #events .card h3 {
   color: #2e7d6b !important;
   margin-top: 0;

@@ -94,10 +94,12 @@ function removeSavedEvent(id) {
 // Display saved events
 function renderSavedEvents() {
   var container = document.getElementById('saved-events');
-  container.innerHTML = '';
+    container.textContent = '';
 
   if (savedEvents.length === 0) {
-    container.innerHTML = "<p>You haven't saved any events yet.</p>";
+    var message = document.createElement('p');
+    message.textContent = "You haven't saved any events yet.";
+    container.appendChild(message);
     return;
   }
 
@@ -106,50 +108,167 @@ function renderSavedEvents() {
       if (savedEvents[i] === events[j].id) {
         var ev = events[j];
 
-        container.innerHTML += `
-          <div class="card">
-            <h3>${ev.title}</h3>
-            <div class="event-meta">${ev.date} &middot; ${ev.location} &middot; ${ev.category}</div>
-            <p class="event-desc">${ev.description}</p>
-            <button class="remove-btn" onclick="removeSavedEvent(${ev.id})">Remove</button>
-          </div>
-        `;
+        var card = document.createElement('div');
+        card.className = 'card';
+
+        var title = document.createElement('h3');
+        title.textContent = ev.title;
+
+        var meta = document.createElement('div');
+        meta.className = 'event-meta';
+        meta.textContent = ev.date + ' · ' + ev.location + ' · ' + ev.category;
+
+        var description = document.createElement('p');
+        description.className = 'event-desc';
+        description.textContent = ev.description;
+
+        var removeButton = document.createElement('button');
+        removeButton.className = 'remove-btn';
+        removeButton.textContent = 'Remove';
+        removeButton.onclick = function (eventId) {
+          return function () {
+            removeSavedEvent(eventId);
+          };
+        }(ev.id);
+
+        card.appendChild(title);
+        card.appendChild(meta);
+        card.appendChild(description);
+        card.appendChild(removeButton);
+
+        container.appendChild(card);
       }
     }
   }
 }
 
+//   container.innerHTML = '';
+
+//   if (savedEvents.length === 0) {
+//     container.innerHTML = "<p>You haven't saved any events yet.</p>";
+//     return;
+//   }
+
+//   for (var i = 0; i < savedEvents.length; i++) {
+//     for (var j = 0; j < events.length; j++) {
+//       if (savedEvents[i] === events[j].id) {
+//         var ev = events[j];
+
+//         container.innerHTML += `
+//           <div class="card">
+//             <h3>${ev.title}</h3>
+//             <div class="event-meta">${ev.date} &middot; ${ev.location} &middot; ${ev.category}</div>
+//             <p class="event-desc">${ev.description}</p>
+//             <button class="remove-btn" onclick="removeSavedEvent(${ev.id})">Remove</button>
+//           </div>
+//         `;
+//       }
+//     }
+//   }
+// }
+
 // Display all events
+
 function renderEvents(list) {
   var container = document.getElementById('events');
-  container.innerHTML = '';
+
+  // Clear previous content
+  container.textContent = '';
+
   for (var i = 0; i < list.length; i++) {
     var ev = list[i];
     var status;
-    // Fixing issue #13. changed = to ===
-    // if (ev.spotsLeft = 0) {
+
     if (ev.spotsLeft === 0) {
       status = 'Full';
     } else {
       status = ev.spotsLeft + ' spots left';
     }
-    container.innerHTML += `
-      <div class="card">
-        <h3>${ev.title}</h3>
-        <div class="event-meta">${ev.date} &middot; ${ev.location} &middot; ${ev.category}</div>
-        <p class="event-desc">${ev.description}</p>
-        <div class="spots">${status}</div>
-        <button class="rsvp-btn" onclick="goToRsvp(${ev.id})">RSVP</button>
-        <button class="save-btn" onclick="saveEvent(${ev.id})">Save Event</button>
-      </div>
-    `;
+
+    // Create event card
+    var card = document.createElement('div');
+    card.className = 'card';
+
+    var title = document.createElement('h3');
+    title.textContent = ev.title;
+
+    var meta = document.createElement('div');
+    meta.className = 'event-meta';
+    meta.textContent = ev.date + ' · ' + ev.location + ' · ' + ev.category;
+
+    var description = document.createElement('p');
+    description.className = 'event-desc';
+    description.textContent = ev.description;
+
+    var spots = document.createElement('div');
+    spots.className = 'spots';
+    spots.textContent = status;
+
+    var rsvpButton = document.createElement('button');
+    rsvpButton.className = 'rsvp-btn';
+    rsvpButton.textContent = 'RSVP';
+    rsvpButton.onclick = function (eventId) {
+      return function () {
+        goToRsvp(eventId);
+      };
+    }(ev.id);
+
+    var saveButton = document.createElement('button');
+    saveButton.className = 'save-btn';
+    saveButton.textContent = 'Save Event';
+    saveButton.onclick = function (eventId) {
+      return function () {
+        saveEvent(eventId);
+      };
+    }(ev.id);
+
+    // Add elements to the card
+    card.appendChild(title);
+    card.appendChild(meta);
+    card.appendChild(description);
+    card.appendChild(spots);
+    card.appendChild(rsvpButton);
+    card.appendChild(saveButton);
+
+    // Add card to the events container
+    container.appendChild(card);
   }
 }
+
+// function renderEvents(list) {
+//   var container = document.getElementById('events');
+//   container.innerHTML = '';
+//   for (var i = 0; i < list.length; i++) {
+//     var ev = list[i];
+//     var status;
+//     // Fixing issue #13. changed = to ===
+//     // if (ev.spotsLeft = 0) {
+//     if (ev.spotsLeft === 0) {
+//       status = 'Full';
+//     } else {
+//       status = ev.spotsLeft + ' spots left';
+//     }
+//     container.innerHTML += `
+//       <div class="card">
+//         <h3>${ev.title}</h3>
+//         <div class="event-meta">${ev.date} &middot; ${ev.location} &middot; ${ev.category}</div>
+//         <p class="event-desc">${ev.description}</p>
+//         <div class="spots">${status}</div>
+//         <button class="rsvp-btn" onclick="goToRsvp(${ev.id})">RSVP</button>
+//         <button class="save-btn" onclick="saveEvent(${ev.id})">Save Event</button>
+//       </div>
+//     `;
+//   }
+// }
 
 function fillEventSelect() {
   var select = document.getElementById('event-select');
   for (var i = 0; i < events.length; i++) {
-    select.innerHTML += '<option value="' + events[i].id + '">' + events[i].title + '</option>';
+    // select.innerHTML += '<option value="' + events[i].id + '">' + events[i].title + '</option>';
+    var option = document.createElement('option');
+    option.value = events[i].id;
+    option.textContent = events[i].title;
+    select.appendChild(option);
   }
 }
 
@@ -199,8 +318,10 @@ function loadWeather() {
       return response.json();
     })
     .then(function (data) {
-      document.getElementById('weather').innerHTML =
-        'Today at the centre: ' + data.current.temperature_2m + '&deg;C';
+      // document.getElementById('weather').innerHTML =
+      //   'Today at the centre: ' + data.current.temperature_2m + '&deg;C';
+      document.getElementById('weather').textContent =
+        'Today at the centre: ' + data.current.temperature_2m + '°C';
     });
 }
 
@@ -227,16 +348,22 @@ document.getElementById('rsvp-form').addEventListener('submit', function (e) {
   // localStorage.setItem('rsvps', rsvps);
   localStorage.setItem('rsvps', JSON.stringify(rsvps));
 
-  document.getElementById('success').innerHTML = 'Thanks ' + name + ', see you there!';
+  // document.getElementById('success').innerHTML = 'Thanks ' + name + ', see you there!';
+  document.getElementById('success').textContent =
+  'Thanks ' + name + ', see you there!';
   renderRecent();
 });
 
 function renderRecent() {
   rsvps = JSON.parse(localStorage.getItem('rsvps')) || [];
   var list = document.getElementById('recent-list');
-  list.innerHTML = '';
+  // list.innerHTML = '';
   for (var i = 0; i < rsvps.length; i++) {
-    list.innerHTML += '<li>' + rsvps[i].name + ' is going to ' + rsvps[i].event + '</li>';
+      var item = document.createElement('li');
+         item.textContent =
+            rsvps[i].name + ' is going to ' + rsvps[i].event;
+          list.appendChild(item);
+    // list.innerHTML += '<li>' + rsvps[i].name + ' is going to ' + rsvps[i].event + '</li>';
   }
 }
 

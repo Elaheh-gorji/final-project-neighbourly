@@ -1,15 +1,32 @@
-##  What was the most difficult bug you encountered, and how did you solve it?
+## 1. What was the most difficult bug you encountered, and how did you solve it?
 
-One of the most difficult issues I encountered was missing error handling when loading event data from the JSON file.
+One of the most challenging parts of this project was making the website responsive, especially the event cards and the RSVP form.
 
-The website used `fetch()` to load events, but it did not properly handle failed requests. If the request failed, users would not receive a clear error message.
+At first, the website looked fine on a desktop screen, but when I tested it on smaller screens, some elements did not fit properly. For example, the event cards had fixed widths and heights, and the RSVP form fields were too wide for mobile screens. The navigation menu also needed to be adjusted for smaller screens.
 
-I investigated the problem using the browser's Developer Tools and checked the Network and Console tabs. I then added error handling using `.catch()` to handle failed requests and display an appropriate error message to users.
+To investigate these problems, I used Chrome DevTools and tested the website at different screen sizes. I also inspected the CSS rules to find elements with fixed dimensions.
 
-After making the change, I tested the website to make sure it handled the error properly.
+I fixed these issues by using more flexible CSS properties. For example, I used CSS Grid to display two event cards per row on desktop screens and one card per row on smaller screens. I also adjusted the form fields to use the available width instead of a fixed width. Finally, I changed the navigation menu so that its items appear vertically on smaller screens.
 
-This experience helped me understand why error handling is important when working with external data sources.
-##  What is one part of your code you still feel shaky about, and how would you improve it with more time?
+Another challenging issue was loading event data from the JSON file. The website used `fetch()` to load the events, but it did not properly handle failed requests.
+
+I investigated this issue using the Network and Console tabs in Chrome DevTools. I added error handling using `.catch()` and displayed an error message if the events could not be loaded.
+
+After making these changes, I tested the website at different screen sizes and checked how it handled loading errors.
+
+These challenges helped me improve my CSS skills, understand responsive design better, and learn the importance of error handling in JavaScript.
+
+
+## 2. Did you use AI? What prompts did you give it, and why did you use or change the generated code?
+
+Yes, I used ChatGPT during this project whenever I faced a problem or needed help understanding something.
+
+For example, I asked questions like: "Why is this part of my website not working?" or "How can I fix this problem?"
+
+ChatGPT helped me understand the problems and suggested possible solutions. I reviewed the suggestions, made changes when needed, and tested the code before using it.
+
+
+## 3. What is one part of your code you still feel shaky about, and how would you improve it with more time?
 
 One area I still need to improve is event handling in JavaScript.
 

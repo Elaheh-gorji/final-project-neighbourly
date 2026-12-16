@@ -7,6 +7,7 @@ console.log('newsletter key loaded', NEWSLETTER_API_KEY);
 
 var events = [];
 var rsvps = [];
+var savedEvents = [];
 
 function loadEvents() {
   fetch('data/events.json')

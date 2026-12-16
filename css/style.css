@@ -59,11 +59,14 @@ body {
   padding: 10px 40px;
   font-size: 14px;
 }
-
+/* Fixing issue #8 make the main container responsive */
 .container {
-  width: 1100px;
+  /* width: 1100px; */
+  width: 100%;
+  max-width: 1100px;
   margin: 0 auto;
   padding: 20px;
+  box-sizing: border-box;
 }
 
 #search {
@@ -178,4 +181,11 @@ body {
   text-align: center;
   padding: 20px;
   margin-top: 40px;
+}
+/* Responsive layout */
+/* Fixing issue #8 make the main container responsive */
+@media (max-width: 768px) {
+  .container {
+    padding: 15px;
+  }
 }

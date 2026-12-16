@@ -120,13 +120,16 @@ function loadWeather() {
 }
 
 // RSVP form
+// Fixing issue #19
 document.getElementById('rsvp-form').addEventListener('submit', function (e) {
+  e.preventDefault();
   var name = document.getElementById('name').value;
   var email = document.getElementById('email').value;
   var eventId = document.getElementById('event-select').value;
 
   if (name == '') {
     alert('Please enter your name');
+    return;
   }
 
   var ev;

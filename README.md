@@ -38,7 +38,7 @@ The following scores show the website's performance before and after fixing the 
 
 The Lighthouse audit was performed in Mobile mode.
 
-The results show improvements in Performance, Accessibility, and Best Practices. The SEO score remained unchanged.
+The results show improvements in all four Lighthouse categories: Performance, Accessibility, Best Practices, and SEO.
 
 ## Decision Log
 

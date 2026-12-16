@@ -31,11 +31,13 @@ function loadEvents() {
         'Sorry, events could not be loaded. Please try again later.';
     });
 }
+// Fixing issue #12
 
 function sortEvents() {
   events.sort(function (a, b) {
-    if (a.date > b.date) return 1;
-    return -1;
+    // if (a.date > b.date) return 1;
+    // return -1;
+    return new Date(a.date) - new Date(b.date);
   });
 }
 

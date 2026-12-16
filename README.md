@@ -9,6 +9,7 @@ The goal of this project is to improve the website's usability, accessibility, r
 ## Live Website
 
 [View the Live Website](https://final-project-neighbourly.vercel.app/)
+
 ## Getting Started
 
 ### Run Locally
@@ -38,6 +39,7 @@ The following scores show the website's performance before and after fixing the 
 The Lighthouse audit was performed in Mobile mode.
 
 The results show improvements in Performance, Accessibility, and Best Practices. The SEO score remained unchanged.
+
 ## Decision Log
 
 ### 1. Responsive Event Layout
@@ -63,7 +65,7 @@ The results show improvements in Performance, Accessibility, and Best Practices.
 - **Options considered:** Keeping the HTTP request or changing it to HTTPS.
 - **Decision:** I chose HTTPS.
 - **Reason:** HTTPS provides a secure connection and avoids insecure content warnings on the website.
-- ## Challenges & Solutions
+## Challenges & Solutions
 
 ### 1. Weather Data Not Displaying
 
@@ -84,26 +86,38 @@ The results show improvements in Performance, Accessibility, and Best Practices.
 
 - **Challenge:** Event cards did not adapt properly to different screen sizes.
 - **Solution:** I used CSS Grid to display two columns on larger screens and one column on smaller screens.
-# Custom Feature: Save Events
+## Custom Feature: Save Events
 
-## Purpose
+### Purpose
 
 The Save Events feature allows visitors to save events they are interested in and view them later in a separate section called "My Saved Events".
 
-## Who It Helps and Why
+### How It Works
+
+1. **Loading Events:** The website loads event information from the `events.json` file using the `fetch()` method. Each event has a unique ID that is used to identify it.
+
+2. **Displaying Events:** The `renderEvents(list)` function displays event cards on the page. Each card includes a Save Event button, allowing users to save events they are interested in.
+
+3. **Saving Events:** When a user saves an event, its unique ID is stored in the browser's `localStorage`. This allows the website to remember saved events between visits.
+
+The website uses the saved event IDs to find and display the complete event information from the original events array.
+
+### Who It Helps and Why
 
 This feature helps community centre members and visitors who find interesting events but are not ready to register immediately. Instead of searching for the same event again, they can save it and easily find it later.
 
-## How It Works
+### User Actions
 
-- Visitors can save an event from its event card.
+- Visitors can save events from their event cards.
 - Saved events appear in the "My Saved Events" section.
 - Visitors can remove events from their saved list.
-- The website uses `localStorage` to remember saved events between visits, even after the browser is closed or the page is refreshed.
+- Saved events remain available between visits, even after the browser is closed or the page is refreshed.
 
-## Edge Cases
+### Edge Cases
 
 - **Loading:** Show a loading message while saved events are being prepared.
 - **Empty:** Show a helpful message when no events have been saved.
 - **Error:** Handle invalid or corrupted saved data.
 - **Invalid input:** Prevent invalid or non-existing event IDs from being saved.
+
+

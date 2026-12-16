@@ -32,9 +32,9 @@ The following scores show the website's performance before and after fixing the 
 | Category | Before | After |
 |---|---:|---:|
 | Performance | 86 | 98 |
-| Accessibility | 56 | 89 |
+| Accessibility | 56 | 95 |
 | Best Practices | 77 | 96 |
-| SEO | 82 | 82 |
+| SEO | 82 | 91 |
 
 The Lighthouse audit was performed in Mobile mode.
 

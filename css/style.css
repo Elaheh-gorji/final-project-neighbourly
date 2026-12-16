@@ -70,14 +70,20 @@ body {
 }
 
 #search {
-  width: 400px;
+  /* width: 400px; */
+  width: 100%;
+  max-width: 400px;
+  box-sizing: border-box;
   padding: 10px;
   font-size: 16px;
   border: 1px solid #dddddd;
 }
 
 #filters {
-  margin: 20px 0;
+  margin: 20px 0; 
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .filter-btn {
@@ -85,7 +91,8 @@ body {
   border: 2px solid #2e7d6b;
   color: #2e7d6b;
   padding: 8px 16px;
-  margin-right: 8px;
+  /* margin-right: 8px; */
+  margin-right: 0;
   font-size: 14px;
   cursor: pointer;
 }
@@ -190,7 +197,10 @@ body {
 
 .about-text {
   color: #aaaaaa;
-  width: 700px;
+  /* width: 700px; */
+  width: 100%;
+  max-width: 700px;
+  box-sizing: border-box;
 }
 
 #footer {
@@ -206,13 +216,27 @@ body {
   .container {
     padding: 15px;
   }
-  /* Cards */
-    #events {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+}
   @media (max-width: 480px) {
   #events {
     grid-template-columns: 1fr;
   }
-}
+  #header {
+    height: auto;
+    padding: 10px 20px;
+    text-align: center;
+  }
+
+  .logo,
+  #header h1,
+  .nav {
+    float: none;
+    display: block;
+    margin: 10px auto;
+  }
+
+  .nav-item {
+    display: block;
+    margin: 10px 0;
+  }
 }

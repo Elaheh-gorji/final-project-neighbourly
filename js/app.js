@@ -112,10 +112,13 @@ for (var b = 0; b < buttons.length; b++) {
 }
 
 // weather for the centre (Toronto)
+// Fixing issue #18
 function loadWeather() {
   fetch('http://api.open-meteo.com/v1/forecast?latitude=43.65&longitude=-79.38&current=temperature_2m')
     .then(function (response) {
-      var data = response.json();
+      return response.json();
+    })
+    .then(function (data) {
       document.getElementById('weather').innerHTML =
         'Today at the centre: ' + data.current.temperature_2m + '&deg;C';
     });
